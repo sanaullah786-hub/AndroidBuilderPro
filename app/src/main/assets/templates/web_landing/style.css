@@ -1,0 +1,33 @@
+:root { --bg: #0a0f24; --card: #151c3d; --accent: #3d7bff; --gold: #ffc400; --text: #ffffff; --dim: #a9b4dc; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+
+.nav { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: rgba(10, 15, 36, 0.95); }
+.logo { color: var(--gold); font-size: 18px; }
+#menuBtn { display: none; background: none; border: 0; color: var(--text); font-size: 24px; }
+#menu a { margin-left: 18px; color: var(--dim); text-decoration: none; }
+#menu a:hover { color: var(--text); }
+
+.hero { padding: 72px 20px; text-align: center; background: radial-gradient(circle at 50% 0%, #2a1b7a, var(--bg) 70%); }
+.hero h1 { margin: 0 0 12px; font-size: clamp(28px, 7vw, 48px); }
+.hero p { margin: 0 0 24px; color: var(--dim); }
+.cta { display: inline-block; padding: 14px 28px; border-radius: 14px; background: linear-gradient(90deg, var(--accent), #7c4dff); color: #fff; text-decoration: none; font-weight: 600; }
+
+.grid { display: grid; gap: 16px; padding: 32px 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); max-width: 960px; margin: 0 auto; }
+.grid article { padding: 22px; border-radius: 16px; background: var(--card); }
+.grid h3 { margin-top: 0; color: var(--gold); }
+.grid p { margin-bottom: 0; color: var(--dim); }
+
+.contact { padding: 32px 20px; text-align: center; }
+form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+input { padding: 12px 14px; border-radius: 12px; border: 1px solid #2b3768; background: var(--card); color: var(--text); min-width: 240px; }
+form button { padding: 12px 22px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-size: 15px; }
+footer { padding: 24px; text-align: center; color: var(--dim); font-size: 13px; }
+
+@media (max-width: 600px) {
+    #menuBtn { display: block; }
+    #menu { display: none; position: absolute; top: 100%; left: 0; right: 0; padding: 8px 20px 16px; background: var(--bg); }
+    #menu.open { display: block; }
+    #menu a { display: block; margin: 10px 0; }
+}

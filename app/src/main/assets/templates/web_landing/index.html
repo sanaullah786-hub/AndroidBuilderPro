@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>%NAME%</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="nav">
+        <strong class="logo">%NAME%</strong>
+        <button id="menuBtn" aria-label="Menu">&#9776;</button>
+        <nav id="menu">
+            <a href="#features">Features</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Build something people love</h1>
+        <p>A clean, responsive landing page you can edit in minutes.</p>
+        <a class="cta" href="#features">Get started</a>
+    </section>
+
+    <section id="features" class="grid">
+        <article><h3>Fast</h3><p>Plain HTML, CSS and JavaScript. No build step.</p></article>
+        <article><h3>Responsive</h3><p>Looks great on phones, tablets and desktops.</p></article>
+        <article><h3>Yours</h3><p>Change colors, text and sections to fit your brand.</p></article>
+    </section>
+
+    <section id="contact" class="contact">
+        <h2>Say hello</h2>
+        <form id="form">
+            <input id="email" type="email" placeholder="you@example.com" required>
+            <button type="submit">Notify me</button>
+        </form>
+        <p id="thanks" hidden>Thanks! We will be in touch.</p>
+    </section>
+
+    <footer>&copy; <span id="year"></span> %NAME%</footer>
+    <script src="script.js"></script>
+</body>
+</html>

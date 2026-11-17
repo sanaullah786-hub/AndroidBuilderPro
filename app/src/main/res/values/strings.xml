@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Android Builder Pro</string>
+    <string name="tagline">Create • Code • Build • Run</string>
+    <string name="splash_tag">All-in-One IDE\nfor Android &amp; Web</string>
+    <string name="loading">Loading…</string>
+    <string name="error">Error</string>
+    <string name="back">Back</string>
+    <string name="more">More</string>
+    <string name="add">Add</string>
+    <string name="close">Close</string>
+    <string name="continue_">Continue</string>
+
+    <string name="nav_home_l">Home</string>
+    <string name="nav_projects_l">Projects</string>
+    <string name="nav_templates_l">Templates</string>
+    <string name="nav_ai_l">AI Assistant</string>
+    <string name="nav_settings_l">Settings</string>
+
+    <string name="tile_new">New Project</string>
+    <string name="tile_java">Java Editor</string>
+    <string name="tile_kotlin">Kotlin Editor</string>
+    <string name="tile_xml">XML Designer</string>
+    <string name="tile_html">HTML Editor</string>
+    <string name="tile_css">CSS Editor</string>
+    <string name="tile_js">JS Editor</string>
+    <string name="tile_ai">AI Coding Assistant</string>
+    <string name="tile_build">Build APK</string>
+
+    <string name="projects">Projects</string>
+    <string name="templates">Templates</string>
+    <string name="settings">Settings</string>
+    <string name="ai_title">AI Coding Assistant</string>
+    <string name="build_apk">Build APK</string>
+    <string name="html_preview">HTML Preview</string>
+    <string name="search_hint">Search in this folder…</string>
+    <string name="empty_folder">This folder is empty.\nTap + to create a project, folder or file.</string>
+    <string name="use_template">Use Template</string>
+    <string name="cat_android">Android</string>
+    <string name="cat_web">Web</string>
+    <string name="cat_games">Games</string>
+
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="save">Save</string>
+    <string name="find">Find</string>
+    <string name="replace">Replace</string>
+    <string name="replace_all">All</string>
+    <string name="replace_with">Replace with</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="preview">Preview</string>
+    <string name="refresh">Refresh</string>
+    <string name="fullscreen">Full screen</string>
+    <string name="send">Send</string>
+    <string name="attach_file">Attach file</string>
+    <string name="ask_something">Ask something…</string>
+    <string name="clear_chat">Clear chat</string>
+
+    <string name="validate_project">Validate Project</string>
+    <string name="package_project">Package Project (ZIP)</string>
+    <string name="add_ci">Add Cloud Build (GitHub Actions)</string>
+    <string name="find_apk">Find / Open an APK</string>
+    <string name="install_apk">Install APK</string>
+    <string name="share_apk">Share APK</string>
+    <string name="open_folder">Open Folder</string>
+    <string name="build_log">Build log</string>
+
+    <string name="set_appearance">Appearance</string>
+    <string name="set_dark">Dark Theme</string>
+    <string name="set_light">Light Theme</string>
+    <string name="set_language">Language</string>
+    <string name="set_editor">Editor</string>
+    <string name="set_ai">AI API Settings</string>
+    <string name="set_storage">Storage</string>
+    <string name="set_privacy">Privacy &amp; Security</string>
+    <string name="set_build_tools">Build Tools</string>
+    <string name="set_about">About</string>
+</resources>

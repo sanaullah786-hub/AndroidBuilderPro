@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="abBg" format="color" />
+    <attr name="abSurface" format="color" />
+    <attr name="abText" format="color" />
+    <attr name="abTextDim" format="color" />
+    <attr name="abStroke" format="color" />
+    <attr name="abEditorBg" format="color" />
+    <attr name="abGutter" format="color" />
+    <attr name="abCardBg" format="reference" />
+    <attr name="abInputBg" format="reference" />
+</resources>

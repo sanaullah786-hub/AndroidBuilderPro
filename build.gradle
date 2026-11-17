@@ -1,0 +1,19 @@
+// Top-level build file (Gradle Groovy DSL)
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+        jcenter()   // read-only fallback: some old AGP 3.5 dependencies (e.g. trove4j) are only here
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:3.5.4'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        jcenter()   // read-only fallback: some old AGP 3.5 dependencies (e.g. trove4j) are only here
+    }
+}

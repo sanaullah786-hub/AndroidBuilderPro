@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark">#0A0F24</color>
+    <color name="surface_dark">#121A38</color>
+    <color name="card_dark">#1A2347</color>
+    <color name="stroke_dark">#2B3768</color>
+    <color name="text_dark">#FFFFFF</color>
+    <color name="dim_dark">#9AA6D0</color>
+    <color name="editor_dark">#0D1230</color>
+    <color name="gutter_dark">#0A0F26</color>
+
+    <color name="bg_light">#EEF1FA</color>
+    <color name="surface_light">#FFFFFF</color>
+    <color name="card_light">#FFFFFF</color>
+    <color name="stroke_light">#D5DBEE</color>
+    <color name="text_light">#10162F</color>
+    <color name="dim_light">#5C668A</color>
+    <color name="editor_light">#FBFCFF</color>
+    <color name="gutter_light">#E7EBF7</color>
+
+    <color name="navy">#0A0F24</color>
+    <color name="navy_top">#141B45</color>
+    <color name="accent_blue">#3D7BFF</color>
+    <color name="accent_purple">#7C4DFF</color>
+    <color name="neon_cyan">#22D3EE</color>
+    <color name="gold">#FFC400</color>
+    <color name="ok_green">#2EDB5B</color>
+    <color name="err_red">#FF5370</color>
+    <color name="warn_amber">#FFB74D</color>
+    <color name="android_green">#3DDC84</color>
+    <color name="white">#FFFFFF</color>
+</resources>
