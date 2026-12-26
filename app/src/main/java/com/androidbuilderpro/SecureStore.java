@@ -26,11 +26,15 @@ public final class SecureStore {
     }
 
     public static String encrypt(Context c, String plain) throws Exception {
+        return encrypt(c, plain, ALIAS);
+    }
+
+    public static String encrypt(Context c, String plain, String alias) throws Exception {
         if (plain == null || plain.length() == 0) return "";
         byte[] data = plain.getBytes("UTF-8");
         if (Build.VERSION.SDK_INT >= 23) {
             Cipher ci = Cipher.getInstance("AES/GCM/NoPadding");
-            ci.init(Cipher.ENCRYPT_MODE, Ks23.key(ALIAS));
+            ci.init(Cipher.ENCRYPT_MODE, Ks23.key(alias));
             byte[] ct = ci.doFinal(data);
             return "v2:" + b64(ci.getIV()) + ":" + b64(ct);
         }
@@ -42,6 +46,10 @@ public final class SecureStore {
     }
 
     public static String decrypt(Context c, String blob) throws Exception {
+        return decrypt(c, blob, ALIAS);
+    }
+
+    public static String decrypt(Context c, String blob, String alias) throws Exception {
         if (blob == null || blob.length() == 0) return "";
         String[] p = blob.split(":");
         if (p.length != 3) throw new IllegalArgumentException("Corrupt key blob");
@@ -50,7 +58,7 @@ public final class SecureStore {
         byte[] out;
         if ("v2".equals(p[0])) {
             Cipher ci = Cipher.getInstance("AES/GCM/NoPadding");
-            ci.init(Cipher.DECRYPT_MODE, Ks23.key(ALIAS), new GCMParameterSpec(128, iv));
+            ci.init(Cipher.DECRYPT_MODE, Ks23.key(alias), new GCMParameterSpec(128, iv));
             out = ci.doFinal(ct);
         } else {
             Cipher ci = Cipher.getInstance("AES/CBC/PKCS5Padding");
@@ -58,6 +66,29 @@ public final class SecureStore {
             out = ci.doFinal(ct);
         }
         return new String(out, "UTF-8");
+    }
+
+    private static final String GH_ALIAS = "abp_github_token";
+
+    public static void saveGithubToken(Context c, String token) throws Exception {
+        Prefs.setGhTokenEncrypted(encrypt(c, token == null ? "" : token.trim(), GH_ALIAS));
+    }
+
+    /** Returns the decrypted GitHub token or "" if none/unreadable. Never log the result. */
+    public static String loadGithubToken(Context c) {
+        try {
+            return decrypt(c, Prefs.ghTokenEncrypted(), GH_ALIAS);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    public static boolean hasGithubToken() {
+        return Prefs.ghTokenEncrypted().length() > 0;
+    }
+
+    public static void clearGithubToken() {
+        Prefs.setGhTokenEncrypted("");
     }
 
     public static void saveApiKey(Context c, String key) throws Exception {

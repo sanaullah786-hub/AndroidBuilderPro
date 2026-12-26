@@ -108,6 +108,11 @@ public class SettingsActivity extends BaseActivity {
                 Prefs.setAutoIndent(on);
             }
         });
+        toggle(R.drawable.ic_format, "Auto-close brackets & quotes", Prefs.autoClose(), new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton v, boolean on) {
+                Prefs.setAutoClose(on);
+            }
+        });
         toggle(R.drawable.ic_save, "Auto save", Prefs.autoSave(), new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton v, boolean on) {
                 Prefs.setAutoSave(on);
@@ -271,7 +276,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     public static void showAbout(BaseActivity a) {
-        String v = "1.0.0";
+        String v = "1.1.0";
         try {
             v = a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName;
         } catch (PackageManager.NameNotFoundException ignored) {

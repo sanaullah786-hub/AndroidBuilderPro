@@ -91,6 +91,11 @@ public class BuildActivity extends BaseActivity {
                 addCi();
             }
         });
+        findViewById(R.id.bd_cloud).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(BuildActivity.this, CloudBuildActivity.class));
+            }
+        });
         findViewById(R.id.bd_pick_apk).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 findApk();

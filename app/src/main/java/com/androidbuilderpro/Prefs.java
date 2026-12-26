@@ -69,4 +69,14 @@ public final class Prefs {
 
     public static boolean storageAsked() { return sp().getBoolean("storage_asked", false); }
     public static void setStorageAsked(boolean v) { sp().edit().putBoolean("storage_asked", v).apply(); }
+
+    /** GitHub "owner/repo" used by the in-app cloud build. */
+    public static String ghRepo() { return sp().getString("gh_repo", ""); }
+    public static void setGhRepo(String v) { sp().edit().putString("gh_repo", v).apply(); }
+
+    public static String ghTokenEncrypted() { return sp().getString("gh_token_enc", ""); }
+    public static void setGhTokenEncrypted(String v) { sp().edit().putString("gh_token_enc", v).apply(); }
+
+    public static boolean autoClose() { return sp().getBoolean("auto_close", true); }
+    public static void setAutoClose(boolean v) { sp().edit().putBoolean("auto_close", v).apply(); }
 }

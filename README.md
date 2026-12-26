@@ -10,11 +10,26 @@ All-in-one Android & Web IDE for your phone. Native **Java** app, plain Android 
 | Language level | Java 7 (no lambdas — keeps AIDE happy) |
 | Build plugin | Android Gradle Plugin 3.5.4 (what AIDE / Android Studio read from `build.gradle`) |
 
+## What's new in 1.1.0 (Pro)
+
+- **Cloud Build inside the app** (Build APK → *Cloud Build (GitHub)*): uploads the current project to a fresh branch of
+  *your* GitHub repository, waits for the GitHub Actions run, downloads the real APK and offers Install / Share.
+  Needs a GitHub token (classic: `repo` + `workflow`; fine-grained: Contents + Workflows write, Actions read). The token
+  is stored encrypted (Android Keystore on API 23+) and only ever sent to `api.github.com`. Failed runs show the failing
+  step and a link to the log. The app can also create a private repository for you.
+- **Editor:** Find in project (jump to line), insert snippets (Java, Kotlin, XML, HTML, CSS, JS, Gradle), toggle
+  comment, duplicate line, auto-close brackets and quotes (can be disabled in Settings).
+- TLS 1.2 is enabled on Android 4.1–4.4 so HTTPS (GitHub, AI APIs) works there.
+
+Verification status: all sources compile against the real API 29 `android.jar` with zero errors; the GitHub client was
+tested end-to-end against a local mock of the GitHub API. It has **not** yet been run on a device or against the live
+GitHub API, so the first real run may need small fixes.
+
 ## Get the APK from GitHub (no PC needed)
 1. Create an empty repository on GitHub and push this project to it (steps below).
 2. Open the repo → **Actions** tab → **Build APK** runs automatically on every push (or press *Run workflow*).
 3. When it turns green, open the run → **Artifacts** → download `AndroidBuilderPro-debug-apk` → unzip → install the `.apk`.
-4. To publish a downloadable release: `git tag v1.0.0 && git push origin v1.0.0` — the APK is attached to a GitHub Release.
+4. To publish a downloadable release: `git tag v1.1.0 && git push origin v1.1.0` — the APK is attached to a GitHub Release.
 
 If the run is red, open the failed step; the first compiler error line is what needs fixing.
 

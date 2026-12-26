@@ -57,6 +57,9 @@ public class CodeEditText extends EditText {
     private History history = new History();
     private boolean applying;
     private boolean inserting;
+    private boolean autoClose = true;
+    private int closeAt = -1;
+    private char closeTyped;
     private int pendStart, pendCount;
     private String pendBefore = "";
     private int indentAt = -1;
@@ -97,11 +100,20 @@ public class CodeEditText extends EditText {
                 String added = s.subSequence(start, start + count).toString();
                 record(new Edit(pendStart, pendBefore, added));
                 if (autoIndent && !inserting && count == 1 && before == 0 && added.equals("\n")) indentAt = start + 1;
+                if (autoClose && !inserting && count == 1 && before == 0) {
+                    closeAt = start;
+                    closeTyped = added.charAt(0);
+                }
             }
 
             @Override
             public void afterTextChanged(Editable e) {
                 rebuildNewlines(e);
+                if (closeAt >= 0) {
+                    int at = closeAt;
+                    closeAt = -1;
+                    applyAutoClose(e, at, closeTyped);
+                }
                 if (indentAt >= 0) {
                     int at = indentAt;
                     indentAt = -1;
@@ -131,6 +143,51 @@ public class CodeEditText extends EditText {
 
     public void setAutoIndent(boolean on) {
         autoIndent = on;
+    }
+
+    public void setAutoClose(boolean on) {
+        autoClose = on;
+    }
+
+    /** Types a closing char over an identical one, or inserts the matching closer after an opener. */
+    private void applyAutoClose(Editable e, int at, char typed) {
+        if (at < 0 || at >= e.length() || e.charAt(at) != typed) return;
+        char next = at + 1 < e.length() ? e.charAt(at + 1) : '\0';
+        char prev = at > 0 ? e.charAt(at - 1) : '\0';
+        char close = 0;
+        switch (typed) {
+            case '(': close = ')'; break;
+            case '[': close = ']'; break;
+            case '{': close = '}'; break;
+            case '"':
+            case '\'':
+                if (next == typed) { // overtype the existing quote
+                    inserting = true;
+                    try { e.delete(at + 1, at + 2); } finally { inserting = false; }
+                    return;
+                }
+                if (!Character.isLetterOrDigit(prev) && !Character.isLetterOrDigit(next)) close = typed;
+                break;
+            case ')':
+            case ']':
+            case '}':
+                if (next == typed) {
+                    inserting = true;
+                    try { e.delete(at + 1, at + 2); } finally { inserting = false; }
+                }
+                return;
+            default:
+                return;
+        }
+        if (close != 0 && !Character.isLetterOrDigit(next)) {
+            inserting = true;
+            try {
+                e.insert(at + 1, String.valueOf(close));
+                setSelection(at + 1);
+            } finally {
+                inserting = false;
+            }
+        }
     }
 
     public void setTabSize(int n) {

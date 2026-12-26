@@ -45,6 +45,7 @@
             android:name=".AiActivity"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".BuildActivity" />
+        <activity android:name=".CloudBuildActivity" />
         <activity android:name=".SettingsActivity" />
 
         <provider

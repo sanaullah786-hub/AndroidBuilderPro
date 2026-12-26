@@ -124,6 +124,7 @@ public class EditorActivity extends BaseActivity {
         editor.setHighlightColor(0x663D7BFF);
         editor.setLineNumbers(Prefs.lineNumbers());
         editor.setAutoIndent(Prefs.autoIndent());
+        editor.setAutoClose(Prefs.autoClose());
         editor.setTabSize(Prefs.tabSize());
         editor.setFontSp(Prefs.fontSize());
         editor.setHorizontallyScrolling(!Prefs.wordWrap());
@@ -292,6 +293,7 @@ public class EditorActivity extends BaseActivity {
         Tab t = tabs.get(i);
         loading = true;
         try {
+            editor.setAutoClose(Prefs.autoClose() && !t.lang.equals(Lang.PLAIN));
             editor.setHistory(t.hist);
             editor.loadText(t.text, t.sel);
             Highlighter.apply(editor.getText(), t.lang, Prefs.dark());
@@ -602,6 +604,10 @@ public class EditorActivity extends BaseActivity {
         PopupMenu pm = new PopupMenu(this, anchor);
         Menu m = pm.getMenu();
         m.add(0, 1, 0, "Find & Replace");
+        m.add(0, 11, 1, "Insert snippet…");
+        m.add(0, 12, 1, "Find in project…");
+        m.add(0, 13, 1, "Toggle comment");
+        m.add(0, 14, 1, "Duplicate line");
         m.add(0, 2, 1, "Format code");
         m.add(0, 3, 2, "Check syntax");
         m.add(0, 4, 3, "Go to line…");
@@ -637,6 +643,18 @@ public class EditorActivity extends BaseActivity {
                         break;
                     case 8:
                         saveAll(true);
+                        break;
+                    case 11:
+                        snippetDialog();
+                        break;
+                    case 12:
+                        findInProject();
+                        break;
+                    case 13:
+                        toggleComment();
+                        break;
+                    case 14:
+                        duplicateLine();
                         break;
                     case 9:
                         saveAll(false);
@@ -691,16 +709,183 @@ public class EditorActivity extends BaseActivity {
                     toast("Enter a number");
                     return;
                 }
-                String text = editor.getText().toString();
-                int off = 0, line = 1;
-                while (line < n) {
-                    int nl = text.indexOf('\n', off);
-                    if (nl < 0) break;
-                    off = nl + 1;
-                    line++;
+                gotoLineNumber(n);
+            }
+        });
+    }
+
+    private void gotoLineNumber(int n) {
+        String text = editor.getText().toString();
+        int off = 0, line = 1;
+        while (line < n) {
+            int nl = text.indexOf('\n', off);
+            if (nl < 0) break;
+            off = nl + 1;
+            line++;
+        }
+        editor.requestFocus();
+        editor.setSelection(off);
+    }
+
+    // ---------------------------------------------------------------- pro tools
+
+    private void snippetDialog() {
+        if (cur < 0) return;
+        final String[][] list = Snippets.forLang(tabs.get(cur).lang);
+        if (list.length == 0) {
+            toast("No snippets for this file type");
+            return;
+        }
+        String[] names = new String[list.length];
+        for (int i = 0; i < list.length; i++) names[i] = list[i][0];
+        dlg().setTitle("Insert snippet").setItems(names, new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface d, int which) {
+                insertSnippet(list[which][1]);
+            }
+        }).show();
+    }
+
+    private void insertSnippet(String body) {
+        int a = Math.min(editor.getSelectionStart(), editor.getSelectionEnd());
+        String text = editor.getText().toString();
+        int ls = a == 0 ? 0 : text.lastIndexOf('\n', a - 1) + 1;
+        int k = ls;
+        while (k < text.length() && (text.charAt(k) == ' ' || text.charAt(k) == '\t')) k++;
+        String indent = text.substring(ls, Math.min(k, a));
+        String s = body.replace("\n", "\n" + indent);
+        int caret = s.indexOf("$0");
+        s = s.replace("$0", "");
+        editor.insertText(s);
+        if (caret >= 0) editor.setSelection(Math.min(editor.getText().length(), a + caret));
+        afterEditSettled();
+    }
+
+    private int[] selectedLines() {
+        String text = editor.getText().toString();
+        int a = Math.min(editor.getSelectionStart(), editor.getSelectionEnd());
+        int b = Math.max(editor.getSelectionStart(), editor.getSelectionEnd());
+        int s = text.lastIndexOf('\n', a - 1) + 1;
+        if (a == 0) s = 0;
+        int end = b;
+        if (b > a && b > 0 && text.charAt(b - 1) == '\n') end = b - 1;
+        int e = text.indexOf('\n', end);
+        if (e < 0) e = text.length();
+        return new int[]{s, e};
+    }
+
+    private void duplicateLine() {
+        if (cur < 0) return;
+        int[] r = selectedLines();
+        String text = editor.getText().toString();
+        String block = text.substring(r[0], r[1]);
+        editor.replaceRange(r[1], r[1], "\n" + block);
+        editor.setSelection(r[1] + 1 + block.length());
+        afterEditSettled();
+    }
+
+    private void toggleComment() {
+        if (cur < 0) return;
+        String lang = tabs.get(cur).lang;
+        String pre, post = "";
+        if (lang.equals(Lang.HTML) || lang.equals(Lang.XML)) {
+            pre = "<!-- ";
+            post = " -->";
+        } else if (lang.equals(Lang.CSS)) {
+            pre = "/* ";
+            post = " */";
+        } else if (lang.equals(Lang.PLAIN)) {
+            toast("No comment syntax for this file type");
+            return;
+        } else {
+            pre = "// ";
+        }
+        int[] r = selectedLines();
+        String text = editor.getText().toString();
+        String[] lines = text.substring(r[0], r[1]).split("\n", -1);
+        boolean allCommented = true;
+        for (String l : lines) {
+            String t = l.trim();
+            if (t.length() > 0 && !t.startsWith(pre.trim())) allCommented = false;
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < lines.length; i++) {
+            String l = lines[i];
+            String t = l.trim();
+            if (i > 0) out.append('\n');
+            if (t.length() == 0) {
+                out.append(l);
+                continue;
+            }
+            int ind = l.indexOf(t);
+            if (allCommented) {
+                String body = t.substring(pre.trim().length());
+                if (body.startsWith(" ")) body = body.substring(1);
+                if (post.length() > 0 && body.endsWith(post.trim())) {
+                    body = body.substring(0, body.length() - post.trim().length());
+                    if (body.endsWith(" ")) body = body.substring(0, body.length() - 1);
                 }
-                editor.requestFocus();
-                editor.setSelection(off);
+                out.append(l.substring(0, ind)).append(body);
+            } else {
+                out.append(l.substring(0, ind)).append(pre).append(t).append(post);
+            }
+        }
+        editor.replaceRange(r[0], r[1], out.toString());
+        editor.setSelection(r[0], r[0] + out.length());
+        afterEditSettled();
+    }
+
+    /** Case-insensitive text search across every text file of the project, then jump to the chosen hit. */
+    private void findInProject() {
+        final File root = projectRoot();
+        if (root == null) return;
+        String sel = "";
+        int a = Math.min(editor.getSelectionStart(), editor.getSelectionEnd());
+        int b = Math.max(editor.getSelectionStart(), editor.getSelectionEnd());
+        if (b > a && b - a < 80) sel = editor.getText().toString().substring(a, b);
+        promptText("Find in project", "Text to search", sel, new TextCb() {
+            public void onText(String q) {
+                final String query = q.trim();
+                if (query.length() == 0) return;
+                saveAll(false);
+                execute("Searching…", new Job<List<String[]>>() {
+                    public List<String[]> run() throws Exception {
+                        List<String[]> hits = new ArrayList<String[]>();
+                        List<File> all = new ArrayList<File>();
+                        FileUtil.walk(root, all);
+                        String needle = query.toLowerCase(java.util.Locale.US);
+                        for (File f : all) {
+                            if (hits.size() >= 300) break;
+                            if (!Lang.isText(f) || f.length() > 1024 * 1024) continue;
+                            String[] lines = FileUtil.readText(f).split("\n", -1);
+                            for (int i = 0; i < lines.length && hits.size() < 300; i++) {
+                                if (lines[i].toLowerCase(java.util.Locale.US).contains(needle)) {
+                                    hits.add(new String[]{f.getAbsolutePath(), String.valueOf(i + 1),
+                                            Launcher.relName(root, f) + ":" + (i + 1) + "   " + lines[i].trim()});
+                                }
+                            }
+                        }
+                        return hits;
+                    }
+
+                    public void done(final List<String[]> hits) {
+                        if (hits.isEmpty()) {
+                            toast("No matches for \"" + query + "\"");
+                            return;
+                        }
+                        String[] names = new String[hits.size()];
+                        for (int i = 0; i < names.length; i++) {
+                            String s = hits.get(i)[2];
+                            names[i] = s.length() > 120 ? s.substring(0, 120) + "…" : s;
+                        }
+                        dlg().setTitle(hits.size() + (hits.size() >= 300 ? "+" : "") + " matches")
+                                .setItems(names, new DialogInterface.OnClickListener() {
+                                    public void onClick(DialogInterface d, int which) {
+                                        String[] h = hits.get(which);
+                                        if (openFile(new File(h[0]))) gotoLineNumber(Integer.parseInt(h[1]));
+                                    }
+                                }).setNegativeButton(android.R.string.cancel, null).show();
+                    }
+                });
             }
         });
     }
