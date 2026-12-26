@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?abBg">
+
+    <LinearLayout
+        android:id="@+id/pj_nav_host"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true">
+
+        <include layout="@layout/include_nav" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/pj_nav_host"
+        android:orientation="vertical">
+
+        <include layout="@layout/include_toolbar" />
+
+        <LinearLayout
+            android:id="@+id/pj_search_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?abSurface"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="8dp"
+            android:visibility="gone">
+
+            <EditText
+                android:id="@+id/pj_search"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="?abInputBg"
+                android:hint="@string/search_hint"
+                android:inputType="text"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:singleLine="true"
+                android:textColor="?abText"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/pj_path"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?abSurface"
+            android:ellipsize="start"
+            android:paddingBottom="10dp"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:paddingTop="10dp"
+            android:singleLine="true"
+            android:textColor="?abText"
+            android:textSize="15sp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <ListView
+                android:id="@+id/pj_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:cacheColorHint="@android:color/transparent"
+                android:clipToPadding="false"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="0dp"
+                android:paddingBottom="80dp"
+                android:scrollbarStyle="outsideOverlay" />
+
+            <TextView
+                android:id="@+id/pj_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:padding="30dp"
+                android:text="@string/empty_folder"
+                android:textColor="?abTextDim"
+                android:textSize="15sp"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/pj_fab"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:layout_gravity="bottom|right"
+                android:layout_margin="18dp"
+                android:background="@drawable/bg_fab"
+                android:contentDescription="@string/add"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_add" />
+        </FrameLayout>
+    </LinearLayout>
+</RelativeLayout>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppBase" parent="android:Theme.Holo.NoActionBar">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Activity</item>
+    </style>
+
+    <style name="AppThemeDark" parent="AppBase">
+        <item name="android:windowBackground">@color/bg_dark</item>
+        <item name="android:textColorPrimary">@color/text_dark</item>
+        <item name="android:textColorSecondary">@color/dim_dark</item>
+        <item name="android:textColorHint">#6F7BA8</item>
+        <item name="android:colorAccent">@color/accent_blue</item>
+        <item name="abBg">@color/bg_dark</item>
+        <item name="abSurface">@color/surface_dark</item>
+        <item name="abText">@color/text_dark</item>
+        <item name="abTextDim">@color/dim_dark</item>
+        <item name="abStroke">@color/stroke_dark</item>
+        <item name="abEditorBg">@color/editor_dark</item>
+        <item name="abGutter">@color/gutter_dark</item>
+        <item name="abCardBg">@drawable/bg_card_dark</item>
+        <item name="abInputBg">@drawable/bg_input_dark</item>
+    </style>
+
+    <style name="AppThemeLight" parent="AppBase">
+        <item name="android:windowBackground">@color/bg_light</item>
+        <item name="android:textColorPrimary">@color/text_light</item>
+        <item name="android:textColorSecondary">@color/dim_light</item>
+        <item name="android:textColorHint">#8A94B5</item>
+        <item name="android:colorAccent">@color/accent_blue</item>
+        <item name="abBg">@color/bg_light</item>
+        <item name="abSurface">@color/surface_light</item>
+        <item name="abText">@color/text_light</item>
+        <item name="abTextDim">@color/dim_light</item>
+        <item name="abStroke">@color/stroke_light</item>
+        <item name="abEditorBg">@color/editor_light</item>
+        <item name="abGutter">@color/gutter_light</item>
+        <item name="abCardBg">@drawable/bg_card_light</item>
+        <item name="abInputBg">@drawable/bg_input_light</item>
+    </style>
+
+    <style name="TitleText">
+        <item name="android:textColor">?abText</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>
