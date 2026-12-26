@@ -484,8 +484,10 @@ public class BuildActivity extends BaseActivity {
             + "name: Build APK\n\non:\n  push:\n  workflow_dispatch:\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n"
             + "      - uses: actions/checkout@v4\n"
             + "      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: 11\n"
-            + "      - uses: android-actions/setup-android@v3\n"
-            + "      - name: Install SDK platform 29\n        run: sdkmanager \"platforms;android-29\" \"build-tools;29.0.3\"\n"
+            + "      - name: Install SDK platform 29\n        run: |\n"
+            + "          SDKM=\"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager\"\n"
+            + "          yes | JAVA_HOME=\"$JAVA_HOME_17_X64\" \"$SDKM\" --licenses > /dev/null || true\n"
+            + "          JAVA_HOME=\"$JAVA_HOME_17_X64\" \"$SDKM\" \"platforms;android-29\" \"build-tools;29.0.3\"\n"
             + "      - uses: gradle/actions/setup-gradle@v4\n        with:\n          gradle-version: 5.6.4\n"
             + "      - name: Build debug APK\n        run: gradle assembleDebug\n"
             + "      - uses: actions/upload-artifact@v4\n        with:\n          name: app-debug\n          path: app/build/outputs/apk/debug/*.apk\n";
