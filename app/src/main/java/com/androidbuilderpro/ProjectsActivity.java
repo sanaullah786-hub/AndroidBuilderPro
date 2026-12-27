@@ -313,6 +313,7 @@ public class ProjectsActivity extends BaseActivity {
         if (f.isDirectory()) m.add(0, 5, 4, "Export as ZIP");
         else m.add(0, 6, 4, "Share");
         if (f.isDirectory() && Storage.isRoot(this, f.getParentFile())) m.add(0, 7, 5, "Set as current project");
+        if (f.isDirectory()) m.add(0, 9, 5, "Preview / overview");
         m.add(0, 8, 6, "Properties");
         pm.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             public boolean onMenuItemClick(MenuItem it) {
@@ -335,6 +336,13 @@ public class ProjectsActivity extends BaseActivity {
                     case 6:
                         Share.shareFile(ProjectsActivity.this, f);
                         break;
+                    case 9: {
+                        Intent pv = new Intent(ProjectsActivity.this, PreviewHubActivity.class);
+                        pv.putExtra(PreviewHubActivity.EXTRA_DIR, f.getAbsolutePath());
+                        pv.putExtra(PreviewHubActivity.EXTRA_TITLE, "Preview: " + f.getName());
+                        startActivity(pv);
+                        break;
+                    }
                     case 7:
                         Storage.setCurrent(f);
                         toast(f.getName() + " is now the current project");

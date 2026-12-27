@@ -3,6 +3,14 @@
 All notable changes. Status words are literal: **verified** = compiled and covered by tests that ran in GitHub Actions;
 **unverified on device** = compiles, not yet run on a phone or emulator.
 
+## Preview hub (develop)
+- New **Preview hub** screen: project summary (type, files, package, SDKs, entry file) plus a device-frame preview of any layout XML or HTML page in the project.
+- Device sizes (small phone, phone, large phone, tablet), portrait/landscape, light/dark screen, scrollable screen list, "Open in editor".
+- Entry points: Projects > row menu > "Preview / overview"; Templates > Preview button (expands the template into the app cache, nothing is added to your projects).
+- XML layouts are an approximation drawn by the built-in renderer (not the real Android engine); unsupported/custom views show as labelled placeholders (e.g. the Snake game's custom view). Java/Kotlin code is not previewed.
+- HTML pages run with JavaScript OFF by default; the "Scripts" toggle turns it on. File-URL cross-access is disabled on API 16+.
+- Tests: `ScreenFinderTest` (64 JUnit tests total). The activity itself is compile-checked only and has not been run on a device.
+
 ## Phase 4 - Advanced editor (develop)
 - Languages: Python, C, C++ and JSON highlighting; `.h` is treated as C++. JSON now has its own grammar and a validator that reports `Line L, column C`.
 - Bracket matching: the bracket at the caret and its partner are highlighted (strings and comments ignored).

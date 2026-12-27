@@ -76,7 +76,11 @@ public final class TemplateFactory {
 
     /** Builds the project. Throws IOException with a readable message on failure. */
     public static File create(Context c, Template t, String name, String pkg) throws IOException {
-        File root = Storage.root(c);
+        return create(c, t, name, pkg, Storage.root(c));
+    }
+
+    /** Same, but into an explicit parent folder (used for throw-away previews in the cache). */
+    public static File create(Context c, Template t, String name, String pkg, File root) throws IOException {
         File dest = FileUtil.unique(root, name.trim());
         Map<String, String> repl = new HashMap<String, String>();
         repl.put("%PKG%", pkg);

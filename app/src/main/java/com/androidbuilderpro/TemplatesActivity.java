@@ -166,9 +166,40 @@ public class TemplatesActivity extends BaseActivity {
         pkg.setText(TemplateFactory.defaultPackage(name.getText().toString()));
         if (t.android) box.addView(pkg);
         final android.app.AlertDialog d = dlg().setTitle(t.title).setView(box)
-                .setPositiveButton("Create", null).setNegativeButton(android.R.string.cancel, null).create();
+                .setPositiveButton("Create", null).setNeutralButton("Preview", null)
+                .setNegativeButton(android.R.string.cancel, null).create();
         d.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
             public void onShow(android.content.DialogInterface di) {
+                d.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        final String p = t.android ? pkg.getText().toString().trim() : "";
+                        final String n = name.getText().toString().trim();
+                        if (t.android && !TemplateFactory.validPackage(p)) {
+                            pkg.setError("Use a name like com.example.myapp (lowercase)");
+                            return;
+                        }
+                        if (FileUtil.validateName(n) != null) {
+                            name.setError(FileUtil.validateName(n));
+                            return;
+                        }
+                        // Nothing is added to your projects: the template is expanded into the cache and shown.
+                        execute("Preparing preview…", new Job<File>() {
+                            public File run() throws Exception {
+                                File tmp = new File(getCacheDir(), "template_preview");
+                                FileUtil.deleteRecursive(tmp);
+                                tmp.mkdirs();
+                                return TemplateFactory.create(TemplatesActivity.this, t, n, p, tmp);
+                            }
+
+                            public void done(File dir) {
+                                Intent pv = new Intent(TemplatesActivity.this, PreviewHubActivity.class);
+                                pv.putExtra(PreviewHubActivity.EXTRA_DIR, dir.getAbsolutePath());
+                                pv.putExtra(PreviewHubActivity.EXTRA_TITLE, "Template: " + t.title);
+                                startActivity(pv);
+                            }
+                        });
+                    }
+                });
                 d.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         final String n = name.getText().toString().trim();
