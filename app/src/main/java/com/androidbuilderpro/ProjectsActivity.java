@@ -23,6 +23,8 @@ import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
+import com.androidbuilderpro.project.SafCopier;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,7 +38,12 @@ import java.util.Locale;
 public class ProjectsActivity extends BaseActivity {
 
     public static final String EXTRA_DIR = "dir";
-    private static final int REQ_ZIP = 11;
+    private final ImportFlow importer = new ImportFlow(this, new ImportFlow.Done() {
+        public void imported(File f) {
+            cur = f.getParentFile() != null && Storage.isInside(ProjectsActivity.this, f) ? Storage.root(ProjectsActivity.this) : cur;
+            refresh();
+        }
+    });
 
     private File cur;
     private final List<File> all = new ArrayList<File>();
@@ -252,8 +259,10 @@ public class ProjectsActivity extends BaseActivity {
         m.add(0, 2, 1, "New folder");
         m.add(0, 3, 2, "New file");
         m.add(0, 4, 3, "Import project (ZIP)");
-        m.add(0, 5, 4, "Export this project (ZIP)");
-        m.add(0, 6, 5, "Refresh");
+        m.add(0, 7, 4, "Import files…");
+        if (SafCopier.supported()) m.add(0, 8, 5, "Import folder…");
+        m.add(0, 5, 6, "Export this project (ZIP)");
+        m.add(0, 6, 7, "Refresh");
         pm.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             public boolean onMenuItemClick(MenuItem it) {
                 switch (it.getItemId()) {
@@ -272,7 +281,13 @@ public class ProjectsActivity extends BaseActivity {
                         newFile();
                         break;
                     case 4:
-                        pickZip();
+                        importer.pickZip();
+                        break;
+                    case 7:
+                        importer.pickFiles();
+                        break;
+                    case 8:
+                        importer.pickFolder();
                         break;
                     case 5:
                         File p = Storage.projectOf(ProjectsActivity.this, cur);
@@ -458,69 +473,16 @@ public class ProjectsActivity extends BaseActivity {
         });
     }
 
-    private void pickZip() {
-        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
-        i.setType("application/zip");
-        i.addCategory(Intent.CATEGORY_OPENABLE);
-        try {
-            startActivityForResult(Intent.createChooser(i, "Choose a project ZIP"), REQ_ZIP);
-        } catch (android.content.ActivityNotFoundException e) {
-            toast("No file picker found on this device");
-        }
-    }
-
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        if (req != REQ_ZIP || res != RESULT_OK || data == null || data.getData() == null) return;
-        final Uri uri = data.getData();
-        execute("Importing…", new Job<File>() {
-            public File run() throws Exception {
-                InputStream in = getContentResolver().openInputStream(uri);
-                if (in == null) throw new IOException("Cannot read the selected file");
-                try {
-                    String n = uri.getLastPathSegment();
-                    if (n != null) {
-                        n = n.substring(n.lastIndexOf('/') + 1);
-                        if (n.toLowerCase(Locale.US).endsWith(".zip")) n = n.substring(0, n.length() - 4);
-                    }
-                    return Storage.importZip(ProjectsActivity.this, in, n);
-                } finally {
-                    FileUtil.close(in);
-                }
-            }
-
-            public void done(File p) {
-                Storage.setCurrent(p);
-                cur = Storage.root(ProjectsActivity.this);
-                refresh();
-                toast("Imported " + p.getName());
-            }
-        });
+        importer.onResult(req, res, data, cur);
     }
 
     private void importZipFile(final File zip) {
-        confirm("Import ZIP", "Extract \"" + zip.getName() + "\" as a new project?", new Runnable() {
+        confirm("Import ZIP", "Inspect and import \"" + zip.getName() + "\" as a new project?", new Runnable() {
             public void run() {
-                execute("Importing…", new Job<File>() {
-                    public File run() throws Exception {
-                        InputStream in = new java.io.FileInputStream(zip);
-                        try {
-                            String n = zip.getName();
-                            if (n.toLowerCase(Locale.US).endsWith(".zip")) n = n.substring(0, n.length() - 4);
-                            return Storage.importZip(ProjectsActivity.this, in, n);
-                        } finally {
-                            FileUtil.close(in);
-                        }
-                    }
-
-                    public void done(File p) {
-                        Storage.setCurrent(p);
-                        cur = Storage.root(ProjectsActivity.this);
-                        refresh();
-                        toast("Imported " + p.getName());
-                    }
-                });
+                importer.importZipFile(zip);
             }
         });
     }
