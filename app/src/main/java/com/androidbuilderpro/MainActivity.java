@@ -39,6 +39,7 @@ public class MainActivity extends BaseActivity {
         super.onCreate(b);
         setContentView(R.layout.activity_main);
         bindNav(R.id.nav_home);
+        Diagnostics.offerCrashReport(this);
 
         TextView title = (TextView) findViewById(R.id.main_title);
         SpannableStringBuilder sb = new SpannableStringBuilder("Android Builder ");

@@ -139,7 +139,7 @@ public final class AiSettings {
             return false;
         }
         if (u.startsWith("http://") && !AiClient.isLocalUrl(u)) {
-            url.setError("http:// is only allowed for local servers");
+            url.setError("http:// is only allowed for localhost, 127.0.0.1 and 10.0.2.2");
             return false;
         }
         String m = model.getText().toString().trim();

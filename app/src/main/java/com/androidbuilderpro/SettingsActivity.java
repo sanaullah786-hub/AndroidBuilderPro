@@ -168,6 +168,11 @@ public class SettingsActivity extends BaseActivity {
                 null, null);
 
         // ---- about
+        row(R.drawable.ic_info, "Diagnostics", "View, share or clear the app log and crash report", null, new Runnable() {
+            public void run() {
+                Diagnostics.show(SettingsActivity.this);
+            }
+        });
         header(R.string.set_about);
         row(R.drawable.ic_info, "About Android Builder Pro", "Version, license, credits", null, new Runnable() {
             public void run() {
@@ -212,33 +217,44 @@ public class SettingsActivity extends BaseActivity {
             syncSwitch(false);
             return;
         }
-        confirm(toShared ? "Use shared storage" : "Use app storage",
-                "Your projects will be copied to the new location. The old copies are kept so nothing is lost.", new Runnable() {
-                    public void run() {
-                        execute("Copying projects…", new Job<Integer>() {
-                            public Integer run() throws Exception {
-                                return Storage.switchWorkspace(SettingsActivity.this, toShared);
-                            }
+        final Runnable go = new Runnable() {
+            public void run() {
+                execute("Copying projects…", new Job<Integer>() {
+                    public Integer run() throws Exception {
+                        return Storage.switchWorkspace(SettingsActivity.this, toShared);
+                    }
 
-                            public void done(Integer n) {
-                                toast(n + " item(s) copied");
-                                build();
-                            }
+                    public void done(Integer n) {
+                        toast(n + " item(s) copied");
+                        build();
+                    }
 
-                            public void fail(BaseActivity a, Exception e) {
-                                Prefs.setSharedWorkspace(!toShared);
-                                super.fail(a, e);
-                                build();
-                            }
-                        });
+                    public void fail(BaseActivity a, Exception e) {
+                        Prefs.setSharedWorkspace(!toShared);
+                        super.fail(a, e);
+                        build();
                     }
                 });
-        // user cancelled: revert switch visually after dialog closes
-        ui.postDelayed(new Runnable() {
-            public void run() {
-                if (Prefs.sharedWorkspace() != toShared) syncSwitch(!toShared);
             }
-        }, 300);
+        };
+        dlg().setTitle(toShared ? "Use shared storage" : "Use app storage")
+                .setMessage("Your projects will be copied to the new location. The old copies are kept so nothing is lost.")
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        go.run();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        syncSwitch(!toShared);
+                    }
+                })
+                .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                    public void onCancel(DialogInterface d) {
+                        syncSwitch(!toShared);
+                    }
+                })
+                .show();
     }
 
     private void syncSwitch(boolean value) {

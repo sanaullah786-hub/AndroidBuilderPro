@@ -14,6 +14,9 @@ import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.androidbuilderpro.logging.Logger;
+import com.androidbuilderpro.security.SecretScanner;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.util.ArrayList;
@@ -55,6 +58,9 @@ public class CloudBuildActivity extends BaseActivity {
         buildBtn = findViewById(R.id.cl_build);
         logScroll = (ScrollView) findViewById(R.id.cl_log_scroll);
         proj = Storage.currentProject(this);
+        tintRightIcon(projectV, R.attr.abTextDim);
+        tintRightIcon(tokenV, R.attr.abTextDim);
+        tintRightIcon(repoV, R.attr.abTextDim);
 
         projectV.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -322,8 +328,30 @@ public class CloudBuildActivity extends BaseActivity {
                 return cancelled;
             }
         };
+        line("Scanning " + project.getName() + " for secrets before upload…");
+        List<File> all = new ArrayList<File>();
+        FileUtil.walk(project, all);
+        List<SecretScanner.Finding> secrets = SecretScanner.scan(project, all);
+        java.util.Set<String> exclude = new java.util.HashSet<String>();
+        StringBuilder blocked = new StringBuilder();
+        for (SecretScanner.Finding f : secrets) {
+            if (f.line == 0) {
+                exclude.add(f.path);
+                line("Excluded from upload (credential file): " + f.path);
+            } else {
+                blocked.append("\n  ").append(f);
+            }
+        }
+        if (blocked.length() > 0) {
+            Logger.w("cloud", "Upload blocked: " + secrets.size() + " secret findings");
+            line("Upload cancelled: possible secrets found in source files:" + blocked);
+            showBanner(1, "Upload cancelled. Possible secrets were found in your files (values are not shown):" + blocked
+                    + "\n\nMove them out of the project (for example into GitHub encrypted secrets) and try again.");
+            return;
+        }
+        line("No secrets found." + (exclude.isEmpty() ? "" : " " + exclude.size() + " credential file(s) will not be uploaded."));
         line("Uploading " + project.getName() + " to " + repo + "…");
-        String[] pushed = g.push(project, BuildActivity.CI_YML, lg);
+        String[] pushed = g.push(project, BuildActivity.CI_YML, exclude, lg);
         String sha = pushed[0];
         String branch = pushed[1];
         try {

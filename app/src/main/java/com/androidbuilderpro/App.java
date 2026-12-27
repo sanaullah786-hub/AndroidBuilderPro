@@ -3,9 +3,8 @@ package com.androidbuilderpro;
 import android.app.Application;
 
 import java.io.File;
-import java.io.PrintWriter;
-import java.io.StringWriter;
-import java.util.Date;
+import com.androidbuilderpro.logging.CrashReporter;
+import com.androidbuilderpro.logging.Logger;
 
 /** Application class: initialises preferences and keeps a local crash log. */
 public class App extends Application {
@@ -21,19 +20,11 @@ public class App extends Application {
         super.onCreate();
         instance = this;
         Prefs.init(this);
-        final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
-        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-            @Override
-            public void uncaughtException(Thread t, Throwable e) {
-                try {
-                    StringWriter sw = new StringWriter();
-                    e.printStackTrace(new PrintWriter(sw));
-                    File f = new File(getFilesDir(), "crash.log");
-                    FileUtil.writeText(f, new Date() + "\n" + sw.toString());
-                } catch (Throwable ignored) {
-                }
-                if (previous != null) previous.uncaughtException(t, e);
-            }
-        });
+        File logs = new File(getFilesDir(), "logs");
+        Logger.init(logs, true);
+        CrashReporter.install(logs, "App " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") | Android "
+                + android.os.Build.VERSION.RELEASE + " (API " + android.os.Build.VERSION.SDK_INT + ") | "
+                + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);
+        Logger.i("app", "Started");
     }
 }

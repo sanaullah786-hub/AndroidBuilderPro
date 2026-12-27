@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTPS everywhere. Plain HTTP is allowed only for local servers (Ollama, LM Studio, emulator host) used by the AI
+     assistant. Applies to Android 7.0+ (API 24+); on API 23 and below cleartext is blocked by android:usesCleartextTraffic. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
+</network-security-config>

@@ -33,10 +33,10 @@ public final class AiClient {
     private AiClient() {
     }
 
+    /** Hosts for which plain http:// is allowed. Must match res/xml/network_security_config.xml. */
     public static boolean isLocalUrl(String url) {
-        String u = url.toLowerCase();
-        return u.contains("://localhost") || u.contains("://127.") || u.contains("://10.") || u.contains("://192.168.")
-                || u.contains("://172.16.") || u.contains("://[::1]");
+        String u = url.toLowerCase(java.util.Locale.US);
+        return u.startsWith("http://localhost") || u.startsWith("http://127.0.0.1") || u.startsWith("http://10.0.2.2");
     }
 
     /** Returns null when configuration is usable, otherwise what the user has to fix. */
@@ -44,7 +44,7 @@ public final class AiClient {
         String url = Prefs.aiUrl().trim();
         if (!(url.startsWith("https://") || url.startsWith("http://"))) return "API URL must start with https://";
         boolean local = isLocalUrl(url);
-        if (url.startsWith("http://") && !local) return "Plain http:// is only allowed for local servers. Use https://";
+        if (url.startsWith("http://") && !local) return "Plain http:// is only allowed for localhost, 127.0.0.1 and 10.0.2.2. Use https:// for other servers";
         if (Prefs.aiModel().trim().length() == 0) return "No model name set.";
         if (!local && !SecureStore.hasApiKey()) return "No API key set.";
         return null;

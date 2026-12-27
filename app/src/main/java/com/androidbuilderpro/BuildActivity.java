@@ -57,6 +57,7 @@ public class BuildActivity extends BaseActivity {
         title = (TextView) findViewById(R.id.bd_title);
         sub = (TextView) findViewById(R.id.bd_sub);
         project = (TextView) findViewById(R.id.bd_project);
+        tintRightIcon(project, R.attr.abTextDim);
         banner = (TextView) findViewById(R.id.bd_banner);
         log = (TextView) findViewById(R.id.bd_log);
         icon = (ImageView) findViewById(R.id.bd_icon);

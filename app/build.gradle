@@ -31,4 +31,6 @@ android {
 // No third-party dependencies on purpose: the app uses only the Android
 // framework (android.jar), so it also builds on-device with AIDE.
 dependencies {
+    // Test-only: JVM unit tests (app/src/test). Nothing is added to the APK.
+    testImplementation 'junit:junit:4.13.2'
 }

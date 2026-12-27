@@ -155,12 +155,20 @@ public final class GitHubClient {
      * Uploads the project as a new commit on a new branch and returns {commitSha, branchName}. If the project has no
      * workflow, {@code defaultWorkflow} is added to the commit (the local folder is not changed).
      */
-    public String[] push(File project, String defaultWorkflow, Log log) throws IOException, JSONException {
+    public String[] push(File project, String defaultWorkflow, java.util.Set<String> exclude, Log log) throws IOException, JSONException {
         String base = checkRepo();
         log.line("Repository OK (default branch: " + base + ")");
 
         List<File> files = new ArrayList<File>();
         FileUtil.walk(project, files);
+        if (exclude != null && !exclude.isEmpty()) {
+            String r0 = project.getAbsolutePath();
+            List<File> kept = new ArrayList<File>();
+            for (File f : files) {
+                if (!exclude.contains(f.getAbsolutePath().substring(r0.length() + 1).replace(File.separatorChar, '/'))) kept.add(f);
+            }
+            files = kept;
+        }
         if (files.size() > MAX_FILES) throw new IOException("Too many files (" + files.size() + "); limit is " + MAX_FILES);
         long total = 0;
         for (File f : files) total += f.length();

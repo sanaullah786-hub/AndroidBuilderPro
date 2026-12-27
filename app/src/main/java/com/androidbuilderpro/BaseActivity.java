@@ -296,4 +296,13 @@ public abstract class BaseActivity extends Activity {
             ((LinearLayout.LayoutParams) v.getLayoutParams()).gravity = Gravity.CENTER;
         }
     }
+
+    /** Tints the right-hand compound drawable with a theme colour (the bundled chevron is white and vanishes in the light theme). */
+    protected void tintRightIcon(TextView t, int attr) {
+        android.graphics.drawable.Drawable[] d = t.getCompoundDrawables();
+        if (d[2] != null) {
+            d[2].mutate().setColorFilter(attrColor(attr), android.graphics.PorterDuff.Mode.SRC_IN);
+            t.setCompoundDrawables(d[0], d[1], d[2], d[3]);
+        }
+    }
 }
