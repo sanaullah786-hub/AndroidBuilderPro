@@ -55,6 +55,7 @@ public class EditorActivity extends BaseActivity {
         CodeEditText.History hist = new CodeEditText.History();
         int sel;
         boolean dirty;
+        com.androidbuilderpro.editor.TextCodec.Format fmt = com.androidbuilderpro.editor.TextCodec.Format.defaults();
     }
 
     private final List<Tab> tabs = new ArrayList<Tab>();
@@ -159,8 +160,54 @@ public class EditorActivity extends BaseActivity {
         editor.setSelectionListener(new CodeEditText.SelectionListener() {
             public void onSelection(int line, int col) {
                 updateStatus();
+                updateSuggestions();
             }
         });
+        editor.setScrollListener(new Runnable() {
+            public void run() {
+                if (cur >= 0 && editor.length() > Highlighter.FULL_LIMIT) {
+                    ui.removeCallbacks(highlightRun);
+                    ui.postDelayed(highlightRun, 150);
+                }
+            }
+        });
+    }
+
+    private LinearLayout suggestBar;
+
+    /** Word suggestions from the current file (not a language server). Tap to insert. */
+    private void updateSuggestions() {
+        if (suggestBar == null || cur < 0) return;
+        suggestBar.removeAllViews();
+        int sel = editor.getSelectionStart();
+        if (sel < 0 || sel != editor.getSelectionEnd() || editor.length() > 400000) {
+            suggestBar.setVisibility(View.GONE);
+            return;
+        }
+        final String text = editor.getText().toString();
+        final String prefix = com.androidbuilderpro.editor.Completion.prefixAt(text, sel);
+        List<String> words = prefix.length() < 2 ? new ArrayList<String>()
+                : com.androidbuilderpro.editor.Completion.suggest(text, sel, tabs.get(cur).lang, 8);
+        if (words.isEmpty()) {
+            suggestBar.setVisibility(View.GONE);
+            return;
+        }
+        for (final String w : words) {
+            TextView tv = new TextView(this);
+            tv.setText(w);
+            tv.setTextColor(Color.WHITE);
+            tv.setTextSize(14);
+            tv.setPadding(dp(12), dp(6), dp(12), dp(6));
+            tv.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    int c = editor.getSelectionStart();
+                    editor.replaceRange(c - prefix.length(), c, w);
+                    editor.setSelection(c - prefix.length() + w.length());
+                }
+            });
+            suggestBar.addView(tv);
+        }
+        suggestBar.setVisibility(View.VISIBLE);
     }
 
     private void buildToolbar() {
@@ -183,6 +230,7 @@ public class EditorActivity extends BaseActivity {
     }
 
     private void buildSymbolBar() {
+        suggestBar = (LinearLayout) findViewById(R.id.ed_suggest);
         LinearLayout bar = (LinearLayout) findViewById(R.id.ed_symbols);
         addSymbolIcon(bar, R.drawable.ic_undo, new Runnable() {
             public void run() {
@@ -276,7 +324,15 @@ public class EditorActivity extends BaseActivity {
         t.file = f;
         t.lang = Lang.of(f);
         try {
-            t.text = FileUtil.readText(f);
+            byte[] raw = FileUtil.readBytes(f);
+            if (com.androidbuilderpro.editor.TextCodec.looksBinary(raw)) {
+                toast(f.getName() + " looks like a binary file and cannot be edited as text");
+                return false;
+            }
+            com.androidbuilderpro.editor.TextCodec.Decoded d = com.androidbuilderpro.editor.TextCodec.decode(raw);
+            t.text = d.text;
+            t.fmt = d.format;
+            if (d.format.mixedEol) toast("Mixed line endings: will be saved as " + d.format.label());
         } catch (IOException e) {
             showError("Cannot open " + f.getName(), e);
             return false;
@@ -302,9 +358,10 @@ public class EditorActivity extends BaseActivity {
         loading = true;
         try {
             editor.setAutoClose(Prefs.autoClose() && !t.lang.equals(Lang.PLAIN));
+            editor.setLang(t.lang);
             editor.setHistory(t.hist);
             editor.loadText(t.text, t.sel);
-            Highlighter.apply(editor.getText(), t.lang, Prefs.dark());
+            highlightNow(t);
         } finally {
             loading = false;
         }
@@ -469,7 +526,11 @@ public class EditorActivity extends BaseActivity {
     private boolean saveTab(Tab t) {
         String text = (cur >= 0 && tabs.get(cur) == t) ? editor.getText().toString() : t.text;
         try {
-            FileUtil.writeText(t.file, text);
+            if (!com.androidbuilderpro.editor.TextCodec.canEncode(text, t.fmt)) {
+                toast("Text has characters " + t.fmt.charset + " cannot store; saved as UTF-8");
+                t.fmt = new com.androidbuilderpro.editor.TextCodec.Format("UTF-8", false, t.fmt.eol, false);
+            }
+            FileUtil.writeBytes(t.file, com.androidbuilderpro.editor.TextCodec.encode(text, t.fmt));
         } catch (IOException e) {
             showError("Cannot save " + t.file.getName(), e);
             return false;
@@ -515,7 +576,7 @@ public class EditorActivity extends BaseActivity {
         Tab t = tabs.get(cur);
         loading = true;
         try {
-            Highlighter.apply(editor.getText(), t.lang, Prefs.dark());
+            highlightNow(t);
         } finally {
             loading = false;
         }
@@ -529,12 +590,22 @@ public class EditorActivity extends BaseActivity {
         }
     }
 
+    private void highlightNow(Tab t) {
+        Editable e = editor.getText();
+        if (e.length() <= Highlighter.FULL_LIMIT) {
+            Highlighter.apply(e, t.lang, Prefs.dark());
+            return;
+        }
+        int[] v = editor.visibleRange();
+        Highlighter.applyVisible(e, t.lang, Prefs.dark(), v[0], v[1]);
+    }
+
     private void updateStatus() {
         if (cur < 0) return;
         Tab t = tabs.get(cur);
         int sel = Math.max(0, editor.getSelectionStart());
         status.setText("Ln " + editor.lineOf(sel) + ", Col " + editor.colOf(sel) + "   •   " + Lang.label(t.lang)
-                + "   •   UTF-8   •   " + (t.dirty ? "Modified" : "Saved"));
+                + "   •   " + t.fmt.label() + "   •   " + (t.dirty ? "Modified" : "Saved"));
     }
 
     // ---------------------------------------------------------------- preview
@@ -801,9 +872,11 @@ public class EditorActivity extends BaseActivity {
         } else if (lang.equals(Lang.CSS)) {
             pre = "/* ";
             post = " */";
-        } else if (lang.equals(Lang.PLAIN)) {
-            toast("No comment syntax for this file type");
+        } else if (lang.equals(Lang.PLAIN) || lang.equals(Lang.JSON)) {
+            toast("This file type has no comment syntax");
             return;
+        } else if (lang.equals(Lang.PYTHON)) {
+            pre = "# ";
         } else {
             pre = "// ";
         }

@@ -17,6 +17,8 @@ public final class Lint {
     /** Returns a human readable problem, or null when nothing was found. */
     public static String check(String lang, String src) {
         if (lang.equals(Lang.XML)) return xml(src);
+        if (lang.equals(Lang.JSON)) return JsonLint.validate(src);
+        if (lang.equals(Lang.C) || lang.equals(Lang.CPP)) return brackets(lang, src);
         if (lang.equals(Lang.JAVA) || lang.equals(Lang.KOTLIN) || lang.equals(Lang.JS) || lang.equals(Lang.CSS)
                 || lang.equals(Lang.GRADLE)) return brackets(lang, src);
         return null;

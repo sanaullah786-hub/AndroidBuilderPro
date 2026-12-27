@@ -10,6 +10,8 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.Layout;
 import android.text.TextWatcher;
+import android.text.Spanned;
+import android.text.style.BackgroundColorSpan;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -66,6 +68,9 @@ public class CodeEditText extends EditText {
     private String pendBefore = "";
     private int indentAt = -1;
     private SelectionListener selListener;
+    private Runnable scrollListener;
+    private String lang = Lang.PLAIN;
+    private final BackgroundColorSpan[] matchSpans = {new BackgroundColorSpan(0x663F6BFF), new BackgroundColorSpan(0x663F6BFF)};
 
     public CodeEditText(Context c) {
         super(c);
@@ -203,6 +208,45 @@ public class CodeEditText extends EditText {
 
     public void setSelectionListener(SelectionListener l) {
         selListener = l;
+    }
+
+    public void setScrollListener(Runnable r) {
+        scrollListener = r;
+    }
+
+    public void setLang(String l) {
+        lang = l == null ? Lang.PLAIN : l;
+        updateBracketMatch();
+    }
+
+    /** Character offsets {first, last} of the part of the text currently on screen. */
+    public int[] visibleRange() {
+        Layout l = getLayout();
+        if (l == null || l.getLineCount() == 0) return new int[]{0, 0};
+        int top = getExtendedPaddingTop();
+        int first = l.getLineForVertical(Math.max(0, getScrollY() - top));
+        int last = Math.min(l.getLineCount() - 1, l.getLineForVertical(getScrollY() + getHeight()));
+        return new int[]{l.getLineStart(first), l.getLineEnd(last)};
+    }
+
+    @Override
+    protected void onScrollChanged(int l, int t, int ol, int ot) {
+        super.onScrollChanged(l, t, ol, ot);
+        if (scrollListener != null) scrollListener.run();
+    }
+
+    /** Marks the bracket next to the caret and its partner. Skipped for very large documents. */
+    private void updateBracketMatch() {
+        Editable e = getText();
+        if (e == null) return;
+        for (BackgroundColorSpan sp : matchSpans) e.removeSpan(sp);
+        if (e.length() > 200000 || Lang.PLAIN.equals(lang)) return;
+        int sel = getSelectionStart();
+        if (sel < 0 || sel != getSelectionEnd()) return;
+        int[] m = BracketMatcher.findMatch(e, sel, lang);
+        if (m == null) return;
+        e.setSpan(matchSpans[0], m[0], m[0] + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        e.setSpan(matchSpans[1], m[1], m[1] + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     // ---------------------------------------------------------------- history
@@ -385,6 +429,7 @@ public class CodeEditText extends EditText {
     @Override
     protected void onSelectionChanged(int selStart, int selEnd) {
         super.onSelectionChanged(selStart, selEnd);
+        if (!applying) updateBracketMatch();
         if (selListener != null && newlines != null) selListener.onSelection(lineOf(selStart), colOf(selStart));
     }
 

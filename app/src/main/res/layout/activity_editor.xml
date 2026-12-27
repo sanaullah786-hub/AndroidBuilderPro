@@ -226,6 +226,20 @@
 
     <HorizontalScrollView
         android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?abSurface"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/ed_suggest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone" />
+    </HorizontalScrollView>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
         android:layout_height="46dp"
         android:background="@drawable/bg_tab_bar"
         android:scrollbars="none">

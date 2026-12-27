@@ -55,6 +55,28 @@ public final class Snippets {
                 {"fetch JSON", "fetch('$0')\n    .then(function (r) { return r.json(); })\n    .then(function (data) { console.log(data); })\n    .catch(function (e) { console.error(e); });"},
                 {"for loop", "for (let i = 0; i < $0; i++) {\n    \n}"},
                 {"localStorage", "localStorage.setItem('$0', JSON.stringify(value));"}};
+        if (Lang.PYTHON.equals(lang)) return new String[][]{
+                {"main guard", "if __name__ == \"__main__\":\n    $0"},
+                {"function", "def $0():\n    pass"},
+                {"class", "class $0:\n    def __init__(self):\n        pass"},
+                {"for loop", "for i in range($0):\n    pass"},
+                {"try / except", "try:\n    $0\nexcept Exception as e:\n    print(e)"},
+                {"read file", "with open(\"$0\", \"r\") as f:\n    data = f.read()"}};
+        if (Lang.C.equals(lang)) return new String[][]{
+                {"main function", "#include <stdio.h>\n\nint main(void) {\n    $0\n    return 0;\n}"},
+                {"for loop", "for (int i = 0; i < $0; i++) {\n    \n}"},
+                {"struct", "typedef struct {\n    $0\n} Name;"},
+                {"include guard", "#ifndef $0_H\n#define $0_H\n\n#endif"},
+                {"printf", "printf(\"$0\\n\");"}};
+        if (Lang.CPP.equals(lang)) return new String[][]{
+                {"main function", "#include <iostream>\n\nint main() {\n    $0\n    return 0;\n}"},
+                {"for loop", "for (int i = 0; i < $0; ++i) {\n    \n}"},
+                {"class", "class $0 {\npublic:\n    $0();\n    ~$0();\n};"},
+                {"range for", "for (const auto& x : $0) {\n    \n}"},
+                {"cout", "std::cout << $0 << std::endl;"}};
+        if (Lang.JSON.equals(lang)) return new String[][]{
+                {"object", "{\n    \"$0\": \"\"\n}"},
+                {"array of objects", "[\n    {\n        \"$0\": \"\"\n    }\n]"}};
         if (Lang.GRADLE.equals(lang)) return new String[][]{
                 {"android block", "android {\n    compileSdkVersion 29\n    defaultConfig {\n        minSdkVersion 14\n        targetSdkVersion 29\n    }\n}"},
                 {"dependency", "implementation '$0'"}};

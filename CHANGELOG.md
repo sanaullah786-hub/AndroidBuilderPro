@@ -3,6 +3,16 @@
 All notable changes. Status words are literal: **verified** = compiled and covered by tests that ran in GitHub Actions;
 **unverified on device** = compiles, not yet run on a phone or emulator.
 
+## Phase 4 - Advanced editor (develop)
+- Languages: Python, C, C++ and JSON highlighting; `.h` is treated as C++. JSON now has its own grammar and a validator that reports `Line L, column C`.
+- Bracket matching: the bracket at the caret and its partner are highlighted (strings and comments ignored).
+- Word completion strip above the symbol bar (words from the open file plus language keywords; this is NOT a language server).
+- Encoding: files are decoded with BOM/UTF-8/UTF-16/windows-1252 detection and saved back in the same encoding and line endings; the status bar shows it. Binary files are refused. If windows-1252 cannot hold the text it is saved as UTF-8 with a notice.
+- Large files: above 80,000 characters only the visible window is highlighted and refreshed on scroll (a block comment starting above the window may be coloured wrongly until scrolled into view).
+- Comment toggle for Python (`#`); snippets for Python, C, C++, JSON.
+- Not done: code folding (not implemented; no fake button added).
+- Tests: 62 JUnit tests total (17 new in `EditorToolsTest`). Not verified on a device.
+
 ## develop (unreleased, after 1.1.0)
 
 ### Phase 1 — stabilization and security (verified in CI)
