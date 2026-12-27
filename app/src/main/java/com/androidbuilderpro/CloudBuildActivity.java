@@ -16,6 +16,7 @@ import android.widget.TextView;
 
 import com.androidbuilderpro.logging.Logger;
 import com.androidbuilderpro.security.SecretScanner;
+import com.androidbuilderpro.tasks.TaskRunner;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -102,6 +103,7 @@ public class CloudBuildActivity extends BaseActivity {
             public void onClick(View v) {
                 if (running) {
                     cancelled = true;
+                    tasks.cancelAll();
                     line("Cancelling…");
                 } else {
                     startBuild();
@@ -302,19 +304,21 @@ public class CloudBuildActivity extends BaseActivity {
         banner.setVisibility(View.GONE);
         actions.setVisibility(View.GONE);
         setRunning(true);
-        new Thread(new Runnable() {
-            public void run() {
+        tasks.submit("cloud-build", new TaskRunner.Task() {
+            public void run(TaskRunner.Token cancelToken) {
                 try {
                     doBuild(token, repo, project);
                 } catch (Exception e) {
-                    String m = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                    String m = cancelled || e instanceof InterruptedException ? "Cancelled"
+                            : e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                    Logger.w("cloud", "Build ended: " + m);
                     line("ERROR  " + m);
-                    showBanner(2, "Cloud build did not finish.\n" + m);
+                    showBanner(cancelled ? 1 : 2, cancelled ? "Cancelled. The run, if already started, keeps going on GitHub." : "Cloud build did not finish.\n" + m);
                 } finally {
                     setRunning(false);
                 }
             }
-        }, "cloud-build").start();
+        });
     }
 
     private void doBuild(String token, String repo, File project) throws Exception {

@@ -1,5 +1,7 @@
 package com.androidbuilderpro;
 
+import com.androidbuilderpro.editor.Lang;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;

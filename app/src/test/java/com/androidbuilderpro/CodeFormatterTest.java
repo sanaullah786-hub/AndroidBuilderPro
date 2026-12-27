@@ -1,5 +1,8 @@
 package com.androidbuilderpro;
 
+import com.androidbuilderpro.editor.CodeFormatter;
+import com.androidbuilderpro.editor.Lang;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 

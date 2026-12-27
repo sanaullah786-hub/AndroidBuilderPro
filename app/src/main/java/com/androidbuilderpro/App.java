@@ -25,6 +25,10 @@ public class App extends Application {
         CrashReporter.install(logs, "App " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") | Android "
                 + android.os.Build.VERSION.RELEASE + " (API " + android.os.Build.VERSION.SDK_INT + ") | "
                 + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            // Debug builds only: log (never crash on) network or disk access on the main thread.
+            android.os.StrictMode.setThreadPolicy(new android.os.StrictMode.ThreadPolicy.Builder().detectNetwork().penaltyLog().build());
+        }
         Logger.i("app", "Started");
     }
 }

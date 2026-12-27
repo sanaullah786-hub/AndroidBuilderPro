@@ -1,5 +1,7 @@
 package com.androidbuilderpro;
 
+import com.androidbuilderpro.editor.Lang;
+
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;

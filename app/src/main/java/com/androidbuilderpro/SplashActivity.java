@@ -74,9 +74,9 @@ public class SplashActivity extends BaseActivity {
         });
         va.start();
 
-        new Thread(new Runnable() {
+        tasks.submit("boot", new com.androidbuilderpro.tasks.TaskRunner.Task() {
             @Override
-            public void run() {
+            public void run(com.androidbuilderpro.tasks.TaskRunner.Token tk) {
                 try {
                     Storage.root(SplashActivity.this);
                     String[] t = getAssets().list("templates");
@@ -92,7 +92,7 @@ public class SplashActivity extends BaseActivity {
                     }
                 });
             }
-        }, "abp-boot").start();
+        });
     }
 
     private void proceed() {

@@ -1,5 +1,8 @@
 package com.androidbuilderpro;
 
+import com.androidbuilderpro.editor.Lint;
+import com.androidbuilderpro.editor.Lang;
+
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -16,6 +19,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.xmlpull.v1.XmlPullParser;
+
+import com.androidbuilderpro.tasks.TaskRunner;
 
 import java.io.File;
 import java.io.IOException;
@@ -215,8 +220,8 @@ public class BuildActivity extends BaseActivity {
         sub.setText(proj.getName());
         line("Validating " + proj.getName());
         final File p = proj;
-        new Thread(new Runnable() {
-            public void run() {
+        tasks.submit("validate", new TaskRunner.Task() {
+            public void run(TaskRunner.Token tk) {
                 final Report r = new Report();
                 try {
                     runChecks(p, r);
@@ -230,7 +235,7 @@ public class BuildActivity extends BaseActivity {
                     }
                 });
             }
-        }, "abp-validate").start();
+        });
     }
 
     private void step(final int pct) {

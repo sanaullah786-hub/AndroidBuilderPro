@@ -1,4 +1,6 @@
-package com.androidbuilderpro;
+package com.androidbuilderpro.editor;
+
+import com.androidbuilderpro.R;
 
 /** Built-in code snippets. "$0" marks where the cursor ends up. */
 public final class Snippets {

@@ -1,5 +1,13 @@
 package com.androidbuilderpro;
 
+import com.androidbuilderpro.editor.Highlighter;
+import com.androidbuilderpro.editor.CodeFormatter;
+import com.androidbuilderpro.editor.Lint;
+import com.androidbuilderpro.editor.Lang;
+import com.androidbuilderpro.editor.CodeEditText;
+import com.androidbuilderpro.editor.XmlPreview;
+import com.androidbuilderpro.editor.Snippets;
+
 import android.annotation.SuppressLint;
 import android.content.ClipData;
 import android.content.ClipboardManager;

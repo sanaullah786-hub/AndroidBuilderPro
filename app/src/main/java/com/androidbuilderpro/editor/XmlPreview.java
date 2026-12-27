@@ -1,4 +1,6 @@
-package com.androidbuilderpro;
+package com.androidbuilderpro.editor;
+
+import com.androidbuilderpro.FileUtil;
 
 import android.content.Context;
 import android.graphics.Color;

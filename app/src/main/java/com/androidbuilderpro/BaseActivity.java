@@ -46,6 +46,8 @@ public abstract class BaseActivity extends Activity {
     protected boolean darkAtCreate;
     private String langAtCreate;
     protected final Handler ui = new Handler(Looper.getMainLooper());
+    /** Cancellable tasks started by this screen; cancelled in onDestroy. */
+    protected final com.androidbuilderpro.tasks.TaskRunner.Scope tasks = new com.androidbuilderpro.tasks.TaskRunner.Scope();
 
     public static final int[] NAV_IDS = {R.id.nav_home, R.id.nav_projects, R.id.nav_templates, R.id.nav_ai, R.id.nav_settings};
 
@@ -77,6 +79,12 @@ public abstract class BaseActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 21) {
             getWindow().setStatusBarColor(0xFF0F1638);
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        tasks.cancelAll();
+        super.onDestroy();
     }
 
     @Override
@@ -253,9 +261,9 @@ public abstract class BaseActivity extends Activity {
         } else {
             pd = null;
         }
-        new Thread(new Runnable() {
+        com.androidbuilderpro.tasks.TaskRunner.submit(null, new com.androidbuilderpro.tasks.TaskRunner.Task() {
             @Override
-            public void run() {
+            public void run(com.androidbuilderpro.tasks.TaskRunner.Token token) {
                 T result = null;
                 Exception err = null;
                 try {
@@ -280,7 +288,7 @@ public abstract class BaseActivity extends Activity {
                     }
                 });
             }
-        }, "abp-job").start();
+        });
     }
 
     /** Opens the editor for a file, choosing the language from its extension. */

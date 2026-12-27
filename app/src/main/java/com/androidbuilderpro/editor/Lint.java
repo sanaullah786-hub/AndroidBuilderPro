@@ -1,4 +1,4 @@
-package com.androidbuilderpro;
+package com.androidbuilderpro.editor;
 
 import android.util.Xml;
 

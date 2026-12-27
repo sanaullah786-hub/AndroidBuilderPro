@@ -1,5 +1,7 @@
 package com.androidbuilderpro;
 
+import com.androidbuilderpro.editor.Lang;
+
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;

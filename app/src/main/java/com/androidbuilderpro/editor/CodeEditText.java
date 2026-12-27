@@ -1,4 +1,6 @@
-package com.androidbuilderpro;
+package com.androidbuilderpro.editor;
+
+import com.androidbuilderpro.Prefs;
 
 import android.content.Context;
 import android.graphics.Canvas;
